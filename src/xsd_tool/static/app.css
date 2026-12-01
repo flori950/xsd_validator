@@ -1,0 +1,125 @@
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2'); }
+
+/* Same family as the Architecture-as-Code Visualizer and QuantumBridge:
+   paper, graphite, one signal colour (here green). */
+:root {
+  --paper: #f4f3ef; --surface: #fcfcfa; --sunken: #ecebe5;
+  --ink: #16181d; --ink-2: #464a53; --ink-3: #858990;
+  --line: #dddbd3; --line-strong: #c6c3b8;
+  --accent: #2f7d4f; --accent-ink: #ffffff; --accent-soft: #dcefe3;
+  --danger: #b42318; --danger-soft: #fbe4e1;
+  --sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --paper: #101215; --surface: #16191d; --sunken: #0b0d0f;
+  --ink: #eae8e2; --ink-2: #adb0b7; --ink-3: #6c7078;
+  --line: #24282e; --line-strong: #33383f;
+  --accent: #66c98e; --accent-ink: #08140d; --accent-soft: #15291d;
+  --danger: #ff7a6e; --danger-soft: #2c1513;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+  font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: inherit; }
+h1, h2, p { margin: 0; }
+.mono { font-family: var(--mono); }
+.subtle { color: var(--ink-3); font-size: 12px; }
+.eyebrow { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 56px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand svg { width: 28px; height: 28px; }
+.brand h1 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.brand p { font-size: 11px; }
+nav { display: flex; align-items: center; gap: 4px; }
+
+button, .file { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+.ghost {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 10px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--ink-2); text-decoration: none; font-size: 13px;
+}
+.ghost:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+.ghost.icon { width: 30px; justify-content: center; padding: 0; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file { position: relative; }
+.primary {
+  height: 34px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 6px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 600;
+}
+.primary:hover:not(:disabled) { filter: brightness(1.07); }
+
+.tabs { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.tabs button {
+  position: relative; height: 42px; padding: 0 12px; border: 0; background: none;
+  color: var(--ink-3); font-weight: 600; font-size: 13px;
+}
+.tabs button[aria-selected='true'] { color: var(--ink); }
+.tabs button[aria-selected='true']::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--accent);
+}
+
+main { flex: 1; min-height: 0; display: flex; }
+.split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+.split[hidden] { display: none; }
+#panel-validate { grid-template-rows: minmax(0, 1fr) auto; }
+.pane { display: flex; flex-direction: column; min-height: 420px; min-width: 0; background: var(--surface); }
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane-head, .pane-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px; padding: 6px 12px 6px 20px; border-bottom: 1px solid var(--line);
+}
+.pane-foot { border-top: 1px solid var(--line); border-bottom: 0; }
+.actions { display: flex; gap: 2px; }
+
+.code {
+  flex: 1; min-height: 0; margin: 0; padding: 14px 20px; overflow: auto;
+  border: 0; outline: 0; resize: none; background: transparent; color: var(--ink);
+  font: 12.5px/1.65 var(--mono); white-space: pre; tab-size: 2;
+}
+textarea.code::placeholder, .placeholder { color: var(--ink-3); white-space: pre-wrap; }
+.output { background: var(--paper); }
+.drop.dragging { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.tok-tag { color: var(--accent); }
+.tok-attr { color: var(--ink-2); }
+.tok-val { color: var(--ink); }
+
+.switch { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; cursor: pointer; }
+.switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+.result { grid-column: 1 / -1; border-top: 1px solid var(--line); background: var(--surface); }
+.result-head { display: flex; align-items: center; gap: 16px; padding: 12px 20px; }
+.summary { font-weight: 600; }
+.summary.ok { color: var(--accent); }
+.summary.bad { color: var(--danger); }
+.issues { max-height: 220px; overflow: auto; margin: 0; padding: 0 20px 14px; list-style: none; }
+.issues li {
+  display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 6px 10px;
+  border-left: 2px solid var(--danger); background: var(--danger-soft); margin-top: 6px; font-size: 13px;
+}
+.issues .pos { font-family: var(--mono); color: var(--ink-3); }
+.issues button { all: unset; cursor: pointer; font-family: var(--mono); color: var(--ink-2); text-decoration: underline dotted; }
+
+footer {
+  display: flex; justify-content: space-between; gap: 16px; padding: 8px 20px;
+  border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-3); font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .split { grid-template-columns: 1fr; }
+  .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog xmlns="urn:example:catalog" updated="2026-11-30T09:00:00Z">
+  <book id="b1" available="true">
+    <title>Domain-Driven Design</title>
+    <author>Eric Evans</author>
+    <price currency="EUR">54.90</price>
+    <published>2003-08-30</published>
+  </book>
+  <book id="b2" available="false">
+    <title>Team Topologies</title>
+    <author>Matthew Skelton</author>
+    <author>Manuel Pais</author>
+    <price currency="EUR">32</price>
+    <published>2019-09-17</published>
+    <note>Second edition planned</note>
+  </book>
+  <publisher>
+    <title>Various</title>
+  </publisher>
+</catalog>

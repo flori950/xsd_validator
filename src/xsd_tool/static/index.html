@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XSD Creator and Validator</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script>
+      (function () {
+        try {
+          var p = localStorage.getItem('xsd-color-scheme');
+          var dark = p === 'dark' || (p !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="6" fill="var(--ink)" />
+          <path d="M9 9 5.5 14 9 19M19 9l3.5 5-3.5 5" stroke="var(--paper)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="m11.5 14.5 2 2 3.5-5" stroke="var(--accent)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <h1>XSD Creator and Validator</h1>
+          <p class="mono subtle">XML in, XML Schema out, and back</p>
+        </div>
+      </div>
+      <nav>
+        <a class="ghost" href="/api/docs">API</a>
+        <a class="ghost" href="https://github.com/flori950/xsd_validator" rel="noopener">GitHub</a>
+        <button class="ghost icon" id="scheme" type="button" aria-label="Appearance"></button>
+      </nav>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="panel-generate" id="tab-generate">Generate schema</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-validate" id="tab-validate">Validate</button>
+    </div>
+
+    <main>
+      <section id="panel-generate" role="tabpanel" aria-labelledby="tab-generate" class="split">
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="eyebrow">Sample XML</h2>
+            <label class="ghost file">Open file<input type="file" accept=".xml,text/xml,application/xml" data-target="gen-xml" /></label>
+          </div>
+          <textarea id="gen-xml" class="code drop" spellcheck="false" placeholder="Paste XML or drop a file here.&#10;&#10;The schema accepts this document; with typed values on it infers integers, dates and booleans."></textarea>
+          <div class="pane-foot">
+            <label class="switch"><input type="checkbox" id="gen-strict" /> <span>Typed values</span></label>
+            <button class="primary" id="gen-run" type="button">Generate XSD</button>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="eyebrow">Schema</h2>
+            <div class="actions">
+              <button class="ghost" id="gen-copy" type="button" disabled>Copy</button>
+              <button class="ghost" id="gen-download" type="button" disabled>Download</button>
+              <button class="ghost" id="gen-to-validate" type="button" disabled>Validate with it</button>
+            </div>
+          </div>
+          <pre id="gen-out" class="code output" aria-live="polite"><span class="placeholder">The generated XSD appears here.</span></pre>
+          <div class="pane-foot"><span id="gen-status" class="subtle"></span></div>
+        </div>
+      </section>
+
+      <section id="panel-validate" role="tabpanel" aria-labelledby="tab-validate" class="split" hidden>
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="eyebrow">XML document</h2>
+            <label class="ghost file">Open file<input type="file" accept=".xml,text/xml,application/xml" data-target="val-xml" /></label>
+          </div>
+          <textarea id="val-xml" class="code drop" spellcheck="false" placeholder="XML to check"></textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="eyebrow">XSD schema</h2>
+            <label class="ghost file">Open file<input type="file" accept=".xsd,.xml" data-target="val-xsd" /></label>
+          </div>
+          <textarea id="val-xsd" class="code drop" spellcheck="false" placeholder="Schema to check against"></textarea>
+        </div>
+        <div class="result">
+          <div class="result-head">
+            <button class="primary" id="val-run" type="button">Validate</button>
+            <p id="val-summary" class="summary" aria-live="polite"></p>
+          </div>
+          <ol id="val-issues" class="issues"></ol>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Files are processed in memory and never stored.</span>
+      <span>by <a href="https://florian-hunter.de">Florian Jäger</a></span>
+    </footer>
+  </body>
+</html>
