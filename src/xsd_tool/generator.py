@@ -38,7 +38,7 @@ def _namespace(tag: str) -> str | None:
 
 @dataclass
 class _Node:
-    name: str
+    tag: str  # Clark notation: {namespace}local or just local
     instances: int = 0
     texts: list[str] = field(default_factory=list)
     mixed: bool = False
@@ -47,6 +47,14 @@ class _Node:
     # Per parent instance: how many times each child appears.
     child_counts: list[Counter[str]] = field(default_factory=list)
     child_orders: list[list[str]] = field(default_factory=list)
+
+    @property
+    def name(self) -> str:
+        return _local(self.tag)
+
+    @property
+    def namespace(self) -> str | None:
+        return _namespace(self.tag)
 
     def observe(self, element: etree._Element) -> None:
         self.instances += 1
@@ -58,12 +66,13 @@ class _Node:
             self.mixed = True
         elif not kids and text.strip():
             self.texts.append(text)
-        order = [_local(c.tag) for c in kids]
+        # Children are keyed by namespace and name: <Cube> in two namespaces
+        # are different elements.
+        order = [c.tag for c in kids]
         self.child_orders.append(order)
         self.child_counts.append(Counter(order))
         for child in kids:
-            name = _local(child.tag)
-            self.children.setdefault(name, _Node(name)).observe(child)
+            self.children.setdefault(child.tag, _Node(child.tag)).observe(child)
 
     def child_names(self) -> list[str]:
         """Children in first-seen order across all instances."""
@@ -93,10 +102,37 @@ def _occurs(parent: _Node, name: str) -> tuple[int, int]:
     return min(min(counts), 1), max(counts)
 
 
+def _is_foreign(node: _Node, target: str | None) -> bool:
+    return node.namespace is not None and node.namespace != target
+
+
 def _write(
-    node: _Node, parent_xsd: etree._Element, strict: bool, occurs: tuple[int, int] | None
+    node: _Node,
+    parent_xsd: etree._Element,
+    strict: bool,
+    occurs: tuple[int, int] | None,
+    target: str | None,
 ) -> None:
+    if _is_foreign(node, target):
+        # Content from another namespace (for example the eurofxref <Cube>
+        # inside a gesmes envelope) cannot be declared in this schema
+        # document. A wildcard accepts it and validates it when a schema for
+        # that namespace is available.
+        wildcard = etree.SubElement(
+            parent_xsd, f"{_X}any", namespace=node.namespace or "", processContents="lax"
+        )
+        if occurs is not None:
+            low, high = occurs
+            if low != 1:
+                wildcard.set("minOccurs", str(low))
+            if high > 1:
+                wildcard.set("maxOccurs", "unbounded")
+        return
+
     decl = etree.SubElement(parent_xsd, f"{_X}element", name=node.name)
+    if target and node.namespace is None:
+        # An unqualified child inside a namespaced document.
+        decl.set("form", "unqualified")
     if occurs is not None:
         low, high = occurs
         if low != 1:
@@ -124,14 +160,40 @@ def _write(
             complex_type.set("mixed", "true")
         if node.is_sequence():
             group = etree.SubElement(complex_type, f"{_X}sequence")
+            foreign_done: set[str] = set()
             for name in node.child_names():
-                _write(node.children[name], group, strict, _occurs(node, name))
+                child = node.children[name]
+                if _is_foreign(child, target):
+                    # One wildcard per foreign namespace; several would make
+                    # the content model ambiguous (Unique Particle Attribution).
+                    if child.namespace in foreign_done:
+                        continue
+                    foreign_done.add(child.namespace or "")
+                    siblings = [c for c in node.children.values() if c.namespace == child.namespace]
+                    _write(
+                        child,
+                        group,
+                        strict,
+                        (
+                            0 if len(siblings) > 1 else _occurs(node, name)[0],
+                            2 if len(siblings) > 1 else _occurs(node, name)[1],
+                        ),
+                        target,
+                    )
+                    continue
+                _write(child, group, strict, _occurs(node, name), target)
         else:
             group = etree.SubElement(
                 complex_type, f"{_X}choice", minOccurs="0", maxOccurs="unbounded"
             )
+            foreign_done = set()
             for name in node.child_names():
-                _write(node.children[name], group, strict, None)
+                child = node.children[name]
+                if _is_foreign(child, target):
+                    if child.namespace in foreign_done:
+                        continue
+                    foreign_done.add(child.namespace or "")
+                _write(child, group, strict, None, target)
         holder = complex_type
 
     for attr, values in sorted(node.attributes.items()):
@@ -164,7 +226,7 @@ def generate_xsd(*documents: bytes | str, strict: bool = False) -> str:
     if len(names) != 1 or len(namespaces) != 1:
         raise ValueError("all samples must share the same root element and namespace")
 
-    root = _Node(names.pop())
+    root = _Node(roots[0].tag)
     for element in roots:
         root.observe(element)
 
@@ -175,7 +237,7 @@ def generate_xsd(*documents: bytes | str, strict: bool = False) -> str:
         schema.set("targetNamespace", namespace)
         schema.set("elementFormDefault", "qualified")
         schema = _with_default_ns(schema, namespace)
-    _write(root, schema, strict, None)
+    _write(root, schema, strict, None, namespace)
     return etree.tostring(
         schema, pretty_print=True, xml_declaration=True, encoding="UTF-8"
     ).decode()

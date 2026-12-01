@@ -10,7 +10,7 @@ It reads the whole document and merges every occurrence of an element before wri
 - **Same name, different place** (for example `<title>` in `<book>` and in `<publisher>`) keeps a separate definition for each place.
 - **Interleaved children** (`a, b, a`) become an unbounded `xs:choice`, so the schema still accepts the sample.
 - **Mixed content** (`<p>text <b>bold</b> text</p>`) is declared as `mixed`.
-- **Namespaces:** a default namespace on the root becomes `targetNamespace` with qualified elements.
+- **Namespaces:** the root's namespace becomes `targetNamespace` with qualified elements. Content from other namespaces (for example the `eurofxref` cubes inside the ECB's `gesmes` envelope) is accepted through an `xs:any` wildcard; unqualified children get `form="unqualified"`.
 - **Typed values** (`--strict`): the narrowest type that fits *every* value: `xs:boolean`, `xs:integer`, `xs:decimal`, `xs:date`, `xs:dateTime`, `xs:anyURI`, otherwise `xs:string`.
 - **Several samples** can be combined into one schema that accepts all of them.
 

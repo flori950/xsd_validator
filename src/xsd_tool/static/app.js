@@ -33,10 +33,18 @@ const showTab = name => {
 tabs.forEach(t => $(`tab-${t}`).addEventListener('click', () => showTab(t)));
 
 // ---- file input and drag & drop ------------------------------------------
+// Name of the XML the schema was generated from, for the download name.
+let sourceName = 'schema';
+const remember = (target, file) => {
+  if (target === 'gen-xml') sourceName = file.name.replace(/\.[^.]+$/, '') || 'schema';
+};
 document.querySelectorAll('input[type=file]').forEach(input =>
   input.addEventListener('change', async () => {
     const file = input.files?.[0];
-    if (file) $(input.dataset.target).value = await file.text();
+    if (file) {
+      $(input.dataset.target).value = await file.text();
+      remember(input.dataset.target, file);
+    }
     input.value = '';
   })
 );
@@ -47,7 +55,10 @@ document.querySelectorAll('.drop').forEach(area => {
     e.preventDefault();
     area.classList.remove('dragging');
     const file = e.dataTransfer?.files?.[0];
-    if (file) area.value = await file.text();
+    if (file) {
+      area.value = await file.text();
+      remember(area.id, file);
+    }
   });
 });
 
@@ -100,7 +111,7 @@ $('gen-copy').addEventListener('click', async () => {
 });
 $('gen-download').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([lastXsd], { type: 'application/xml' }));
-  Object.assign(document.createElement('a'), { href: url, download: 'schema.xsd' }).click();
+  Object.assign(document.createElement('a'), { href: url, download: `${sourceName}.xsd` }).click();
   URL.revokeObjectURL(url);
 });
 $('gen-to-validate').addEventListener('click', () => {

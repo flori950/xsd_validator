@@ -14,7 +14,7 @@ def load(name: str) -> bytes:
     return (FIXTURES / name).read_bytes()
 
 
-@pytest.mark.parametrize("name", ["catalog.xml", "feed.xml"])
+@pytest.mark.parametrize("name", ["catalog.xml", "feed.xml", "ecb.xml", "unqualified.xml"])
 @pytest.mark.parametrize("strict", [False, True])
 def test_generated_schema_accepts_its_source(name, strict):
     xml = load(name)
@@ -116,3 +116,11 @@ def test_external_entities_are_not_resolved(tmp_path):
 )
 def test_infer_type(values, expected):
     assert infer_type(values) == expected
+
+
+def test_foreign_namespace_content_uses_a_wildcard():
+    schema = etree.fromstring(generate_xsd(load("ecb.xml")).encode())
+    assert schema.get("targetNamespace") == "http://www.gesmes.org/xml/2002-08-01"
+    wildcard = schema.find(f".//{XS}any")
+    assert wildcard.get("namespace") == "http://www.ecb.int/vocabulary/2002-08-01/eurofxref"
+    assert wildcard.get("processContents") == "lax"
