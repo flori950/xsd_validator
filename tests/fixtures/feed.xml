@@ -1,0 +1,7 @@
+<feed>
+  <item><id>1</id><name>A</name></item>
+  <ad>sponsored</ad>
+  <item><id>2</id><name>B</name><tag>x</tag></item>
+  <empty/>
+  <p>Mixed <b>bold</b> text</p>
+</feed>

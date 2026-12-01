@@ -1,9 +1,13 @@
-# Ignore cache files
-*.cache
-*.tmp
+.venv/
+__pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
 
-# Ignore XSD and XML files, but not .gitkeep
-*.xsd
-*.xml
-!.gitkeep
+# Working folders for the CLI: keep the folders, not the content
+xml_files/*
+xsd_files/*
+!xml_files/.gitkeep
+!xsd_files/.gitkeep
